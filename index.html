@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vite + React + TS</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+import React, { useEffect, useMemo, useState } from "react";
+
+// === Utils ===
+function computeEndTs(startISO: string, durMin: number) {
+  const ms = (Number.isFinite(+durMin) ? Math.max(0, Math.round(+durMin)) : 0) * 60000;
+  const t0 = new Date(startISO).getTime();
+  return new Date(t0 + ms).toISOString();
+}
+
+type FeedKey = 'A'|'B'|'Gluc'|'Antifoam';
+
+type FeedInput = { add: string; dur: string };
+
+type FeedRow = {
+  ts: string;
+  type: FeedKey;
+  start: number;
+  add: number;
+  target: number;
+  end: number | null;
+  applied: boolean;
+  durMin: number;
+  endTs: string | null;
+  fail: boolean;
+  failBlinkUntil: number | null;
+};
+
+export default function App() {
+  const feedKeys: FeedKey[] = ['A','B','Gluc','Antifoam'];
+  const [feeds, setFeeds] = useState<Record<FeedKey, FeedInput>>({
+    A: { add: "", dur: "0" },
+    B: { add: "", dur: "0" },
+    Gluc: { add: "", dur: "0" },
+    Antifoam: { add: "", dur: "0" },
